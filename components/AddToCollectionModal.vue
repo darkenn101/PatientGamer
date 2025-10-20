@@ -1,155 +1,149 @@
 <template>
   <div :class="{ 'modal-open': showModal }" class="modal">
-    <div class="modal-box w-11/12 max-w-5xl">
-      <div class="flex flex-wrap md:flex-nowrap">
+    <div class="modal-box w-11/12 max-w-5xl p-0 sm:p-6">
+      <!-- Close Button -->
+      <button
+        class="btn btn-ghost btn-sm btn-circle absolute right-2 top-2"
+        @click="close"
+      >
+        <XMarkIcon class="w-5 h-5" />
+      </button>
+
+      <div class="flex flex-col sm:flex-row gap-6">
         <!-- Game Cover Image -->
-        <div class="flex-shrink-0 w-full md:w-1/3">
-          <img
-            v-if="selectedGame?.cover?.image_id"
-            :src="`https://images.igdb.com/igdb/image/upload/t_cover_big/${selectedGame.cover.image_id}.jpg`"
-            alt="Game Cover"
-            class="w-full h-auto rounded-lg"
-          />
+        <div class="w-full sm:w-1/3 md:w-1/4">
+          <div class="aspect-[6/3] w-full">
+            <img
+              v-if="selectedGame?.cover?.image_id"
+              :src="`https://images.igdb.com/igdb/image/upload/t_cover_big/${selectedGame.cover.image_id}.jpg`"
+              alt="Game Cover"
+              class="w-full h-full object-cover rounded-t-lg sm:rounded-lg"
+            />
+          </div>
         </div>
 
         <!-- Game Information and Form -->
-        <div class="w-full md:w-2/3 pl-0 md:pl-6 mt-6 md:mt-0">
-          <h2 class="font-bold text-lg mb-4">
+        <div class="flex-1 px-4 sm:px-0 pb-4 sm:pb-0">
+          <h2 class="font-bold text-lg md:text-xl mb-4">
             {{
               mode === 'edit'
-                ? `Edit ${gameToEdit?.name}`
-                : `Add ${selectedGame?.name} to Collection`
+                ? `Edit: ${gameToEdit?.name}`
+                : `Add: ${selectedGame?.name} to Collection`
             }}
-            <!-- 
-            {{ selectedGame }} -->
           </h2>
-          <p v-if="selectedGame?.summary" class="mb-4">
-            {{
-              truncate(selectedGame.summary, 30) ||
-              'No summary available for this game.'
-            }}
-          </p>
-          <p v-else class="mb-4">No summary available for this game.</p>
 
-          <form @submit.prevent="submitForm">
+          <div class="prose prose-sm mb-4">
+            <p v-if="selectedGame?.summary" class="text-sm md:text-base">
+              {{ truncate(selectedGame.summary, 30) }}
+            </p>
+            <p v-else class="text-sm md:text-base">
+              No summary available for this game.
+            </p>
+          </div>
+
+          <form @submit.prevent="submitForm" class="space-y-6">
             <!-- Platforms -->
-            <label class="label">
-              <h3 class="font-bold text-l mb-4">Platforms</h3>
-            </label>
-            <div class="grid grid-cols-2 gap-4">
-              <div
-                v-for="platform in selectedGame?.platforms || []"
-                :key="platform.name"
-                class="form-control"
-              >
-                <label class="cursor-pointer label">
-                  <span class="label-text">{{ platform.name }}</span>
-                  <input
-                    type="checkbox"
-                    class="toggle toggle-primary"
-                    :value="platform.name"
-                    v-model="localPlatforms"
-                  />
-                </label>
+            <div class="space-y-3">
+              <h3 class="font-bold text-base md:text-lg">Platforms</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                <div
+                  v-for="platform in selectedGame?.platforms || []"
+                  :key="platform.name"
+                  class="form-control w-full"
+                >
+                  <label
+                    class="cursor-pointer label justify-between p-3 bg-base-200 rounded-lg hover:bg-base-300 transition-colors"
+                  >
+                    <span class="label-text">{{ platform.name }}</span>
+                    <input
+                      type="checkbox"
+                      class="toggle toggle-primary"
+                      :value="platform.name"
+                      v-model="localPlatforms"
+                    />
+                  </label>
+                </div>
               </div>
             </div>
 
             <!-- DLC and Expansions -->
-            <label class="label mt-4" v-if="dlcsAndExpansions.length">
-              <span class="label-text">DLC and Expansions</span>
-            </label>
-            <div class="grid grid-cols-2 gap-4">
-              <div
-                v-for="item in dlcsAndExpansions"
-                :key="item.id"
-                class="w-full flex items-center space-x-4"
-              >
-                <img
-                  v-if="item.cover?.image_id"
-                  :src="`https://images.igdb.com/igdb/image/upload/t_cover_big/${item.cover.image_id}.jpg`"
-                  alt="DLC Cover"
-                  class="w-16 h-16 object-cover rounded-lg"
-                />
-                <label class="flex-grow cursor-pointer">
-                  <input
-                    type="checkbox"
-                    class="toggle toggle-primary"
-                    :value="item"
-                    v-model="selectedDlcs"
+            <div v-if="dlcsAndExpansions.length" class="space-y-3">
+              <h3 class="font-bold text-base md:text-lg">DLC and Expansions</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div
+                  v-for="item in dlcsAndExpansions"
+                  :key="item.id"
+                  class="flex items-center gap-3 p-2 bg-base-200 rounded-lg"
+                >
+                  <img
+                    v-if="item.cover?.image_id"
+                    :src="`https://images.igdb.com/igdb/image/upload/t_cover_big/${item.cover.image_id}.jpg`"
+                    alt="DLC Cover"
+                    class="w-16 h-16 object-cover rounded-lg flex-shrink-0"
                   />
-                  <br />
-                  <span class="">{{ item.name }}</span>
-                </label>
+                  <div class="flex-grow">
+                    <label
+                      class="flex items-center justify-between cursor-pointer gap-3"
+                    >
+                      <span class="text-sm font-medium line-clamp-2">{{
+                        item.name
+                      }}</span>
+                      <input
+                        type="checkbox"
+                        class="toggle toggle-primary flex-shrink-0"
+                        :value="item"
+                        v-model="selectedDlcs"
+                      />
+                    </label>
+                  </div>
+                </div>
               </div>
             </div>
 
             <!-- Rating -->
-            <label class="label mt-4">
-              <h3 class="font-bold text-l mb-4">Rating</h3>
-            </label>
-
-            <div class="rating">
-              <input
-                type="radio"
-                name="rating-2"
-                class="mask mask-star-2 bg-orange-400"
-                v-model="localFormData.rating"
-                :value="1"
-              />
-              <input
-                type="radio"
-                name="rating-2"
-                class="mask mask-star-2 bg-orange-400"
-                v-model="localFormData.rating"
-                :value="2"
-              />
-              <input
-                type="radio"
-                name="rating-2"
-                class="mask mask-star-2 bg-orange-400"
-                v-model="localFormData.rating"
-                :value="3"
-              />
-              <input
-                type="radio"
-                name="rating-2"
-                class="mask mask-star-2 bg-orange-400"
-                v-model="localFormData.rating"
-                :value="4"
-              />
-              <input
-                type="radio"
-                name="rating-2"
-                class="mask mask-star-2 bg-orange-400"
-                v-model="localFormData.rating"
-                :value="5"
-              />
+            <div class="space-y-3">
+              <h3 class="font-bold text-base md:text-lg">Rating</h3>
+              <div class="rating rating-lg">
+                <input
+                  v-for="n in 5"
+                  :key="n"
+                  type="radio"
+                  name="rating"
+                  class="mask mask-star-2 bg-orange-400"
+                  v-model="localFormData.rating"
+                  :value="n"
+                />
+              </div>
             </div>
 
             <!-- Progress -->
-            <label class="label mt-4">
-              <h3 class="font-bold text-l mb-4">Progress</h3>
-            </label>
-            <select
-              v-model="localFormData.progress"
-              class="select select-bordered w-full"
-            >
-              <option value="">Select Progress</option>
-              <option value="Backlog">Backlog</option>
-              <option value="Playing">Playing</option>
-              <option value="Unplayed DLC">Unplayed DLC</option>
-              <option value="Completed">Completed</option>
-              <option value="Replay">Replay</option>
-              <option value="Paused">Paused</option>
-              <option value="Abandoned">Abandoned</option>
-            </select>
+            <div class="space-y-3">
+              <h3 class="font-bold text-base md:text-lg">Progress</h3>
+              <select
+                v-model="localFormData.progress"
+                class="select select-bordered w-full"
+              >
+                <option value="" disabled>Select Progress</option>
+                <option value="Backlog">Backlog</option>
+                <option value="Playing">Playing</option>
+                <option value="Unplayed DLC">Unplayed DLC</option>
+                <option value="Completed">Completed</option>
+                <option value="Replay">Replay</option>
+                <option value="Paused">Paused</option>
+                <option value="Abandoned">Abandoned</option>
+              </select>
+            </div>
 
-            <!-- Submit Button -->
-            <div class="modal-action">
-              <button type="button" class="btn btn-secondary" @click="close">
+            <!-- Submit Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-end mt-6">
+              <button
+                type="button"
+                class="btn btn-secondary w-full sm:w-auto"
+                @click="close"
+              >
                 Cancel
               </button>
-              <button type="submit" class="btn btn-primary">
+              <button type="submit" class="btn btn-primary w-full sm:w-auto">
                 {{ mode === 'edit' ? 'Save Changes' : 'Add to Collection' }}
               </button>
             </div>
@@ -160,32 +154,33 @@
   </div>
 </template>
 <script setup>
-import { ref, defineProps, defineEmits, watch } from 'vue'
+import { ref, watch, onMounted } from 'vue'
+import { XMarkIcon } from '@heroicons/vue/24/outline'
 import useTruncate from '@/composables/useTruncate'
 
 const { truncate } = useTruncate()
 
-// Props
+// Props and emits
 const props = defineProps({
   showModal: Boolean,
-  mode: { type: String, default: 'add' }, // 'add' or 'edit'
-  selectedGame: Object, // Used for "add" mode
-  gameToEdit: Object, // Used for "edit" mode
+  mode: { type: String, default: 'add' },
+  selectedGame: Object,
+  gameToEdit: Object,
 })
 
-// Emits
 const emit = defineEmits(['close', 'submit'])
-// Local form state
-const localPlatforms = ref([]) // To store selected platforms
+
+// Local state
+const localPlatforms = ref([])
 const localFormData = ref({
   rating: null,
   progress: '',
 })
 
-const dlcsAndExpansions = ref([]) // Store fetched DLC and expansions
-const selectedDlcs = ref([]) // Store user-selected DLC/expansions
+const dlcsAndExpansions = ref([])
+const selectedDlcs = ref([])
 
-// Fetch DLC/expansion details from IGDB
+// Methods
 const fetchDlcsAndExpansions = async (ids) => {
   try {
     const response = await fetch('/api/fetchDlc', {
@@ -209,9 +204,42 @@ const fetchDlcsAndExpansions = async (ids) => {
   }
 }
 
-// Fetch DLC and expansion details on mounted
+const close = () => {
+  emit('close')
+  localFormData.value = { rating: null, progress: '' }
+  localPlatforms.value = []
+  selectedDlcs.value = []
+}
+
+const submitForm = () => {
+  emit('submit', {
+    igdbId: props.selectedGame?.id || null,
+    platforms: localPlatforms.value,
+    rating: localFormData.value?.rating,
+    progress: localFormData.value?.progress,
+    dlcs: selectedDlcs.value,
+    gameData: props.selectedGame,
+  })
+  close()
+}
+
+// Watchers
+watch(
+  () => props.selectedGame,
+  async (newGame) => {
+    if (newGame?.dlcs?.length || newGame?.expansions?.length) {
+      const ids = [...(newGame.dlcs || []), ...(newGame.expansions || [])]
+      await fetchDlcsAndExpansions(ids)
+    } else {
+      dlcsAndExpansions.value = []
+    }
+    // Reset platforms when game changes
+    localPlatforms.value = []
+  },
+  { immediate: true }
+)
+
 onMounted(async () => {
-  console.log('Selected Game:', props.selectedGame)
   if (
     props.selectedGame?.dlcs?.length ||
     props.selectedGame?.expansions?.length
@@ -223,49 +251,4 @@ onMounted(async () => {
     await fetchDlcsAndExpansions(ids)
   }
 })
-
-// Watch `selectedGame` to fetch DLC/expansion details
-watch(
-  () => props.selectedGame,
-  async (newGame) => {
-    if (newGame?.dlcs?.length || newGame?.expansions?.length) {
-      await fetchDlcsAndExpansions([...newGame.dlcs, ...newGame.expansions])
-    } else {
-      dlcsAndExpansions.value = []
-    }
-  },
-  { immediate: true }
-)
-
-// Watch the `selectedGame` prop to reset local platforms when it changes
-watch(
-  () => props.selectedGame,
-  (newGame) => {
-    if (newGame?.platforms) {
-      // Default: none selected
-      localPlatforms.value = []
-    }
-  },
-  { immediate: true }
-)
-
-// Close the modal
-const close = () => {
-  emit('close')
-  localFormData.value = { rating: null, progress: '' }
-}
-
-// Submit the form
-const submitForm = () => {
-  console.log('Submitting form...', props.selectedGame)
-  emit('submit', {
-    igdbId: props.selectedGame?.id || null,
-    platforms: localPlatforms.value,
-    rating: localFormData.value?.rating,
-    progress: localFormData.value?.progress,
-    dlcs: selectedDlcs.value,
-    gameData: props.selectedGame,
-  })
-  close()
-}
 </script>

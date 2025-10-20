@@ -32,14 +32,17 @@ export default defineEventHandler(async () => {
     const response = await axios.post(
       API_URL,
       `
-      fields name, category, platforms.name, platforms.platform_logo.image_id, 
-             themes.name, genres.name, cover.image_id, slug, total_rating, rating,
-             aggregated_rating, rating_count, game_modes.name, dlcs, expansions,
-             player_perspectives.name, first_release_date, release_dates.date, storyline, summary, 
-             version_parent, parent_game, cover.url, screenshots.url;
-      where platforms = (48,6) & first_release_date > ${datetime} & rating_count > 5;
-      sort rating desc;
-      limit 21;
+        fields name, category, platforms.name, platforms.platform_logo.image_id,
+              themes.name, genres.name, cover.image_id, slug, total_rating, rating,
+              aggregated_rating, rating_count, game_modes.name, dlcs, expansions,
+              player_perspectives.name, first_release_date, release_dates.date, storyline, summary,
+              version_parent, parent_game, cover.url, screenshots.url;
+        where platforms = (6,48)
+          & first_release_date > ${datetime}
+          & rating_count > 50;
+
+        sort total_rating desc;
+        limit 21;
       `,
       {
         headers: {

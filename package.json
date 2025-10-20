@@ -12,15 +12,19 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@heroicons/vue": "^2.2.0",
     "@nuxtjs/supabase": "^1.4.3",
+    "@pinia/nuxt": "^0.11.2",
     "@supabase/supabase-js": "^2.46.1",
     "@tailwindcss/forms": "^0.5.9",
+    "@vue-hero-icons/outline": "^1.7.2",
     "axios": "^1.7.7",
     "howlongtobeat": "^1.8.0",
     "nuxt": "^3.14.1592",
     "puppeteer": "^23.9.0",
     "sass": "^1.81.0",
     "vue": "latest",
+    "vue-feather-icons": "^5.1.0",
     "vue-router": "latest",
     "vue-smooth-dnd": "^0.8.1"
   },

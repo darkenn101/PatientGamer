@@ -50,21 +50,27 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import useTruncate from '@/composables/useTruncate'
+import { useGamesStore } from '@/stores/games'
 import AddToCollectionModal from '@/components/AddToCollectionModal.vue'
 
 definePageMeta({
-  layout: 'admin', // Use the 'admin' layout
+  layout: 'admin',
 })
 
 const supabase = useSupabaseClient()
-const loading = ref(true)
-const wishlistGames = ref([])
-const { truncate } = useTruncate()
+const gamesStore = useGamesStore()
 
+// State
+const wishlistGames = ref([])
 const showModal = ref(false)
 const selectedGame = ref(null)
+const wishlistIds = ref([])
+
+const { truncate } = useTruncate()
+
+const loading = computed(() => gamesStore.isLoading)
 
 const openGameModal = (game) => {
   selectedGame.value = game
@@ -81,7 +87,11 @@ const addToCollection = async (formData) => {
   try {
     const { data: userData, error: userError } = await supabase.auth.getUser()
     const user = userData?.user
-    if (userError || !user?.id) return
+    if (userError || !user?.id) {
+      console.error('User not authenticated:', userError?.message)
+      return
+    }
+
     // Check if already in collection
     const { data: existing } = await supabase
       .from('collections')
@@ -89,7 +99,12 @@ const addToCollection = async (formData) => {
       .eq('user_id', user.id)
       .eq('igdb_id', igdbId)
       .maybeSingle()
-    if (existing) return
+
+    if (existing) {
+      console.log('Game already in collection')
+      return
+    }
+
     // Insert into collection
     await supabase.from('collections').insert([
       {
@@ -101,19 +116,22 @@ const addToCollection = async (formData) => {
         progress,
       },
     ])
+
     // Remove from wishlist
     await supabase
       .from('wishlists')
       .delete()
       .eq('user_id', user.id)
       .eq('igdb_id', igdbId)
+
     await fetchWishlist()
     closeModal()
-  } catch (err) {}
+  } catch (err) {
+    console.error('Error adding to collection:', err)
+  }
 }
 
 const fetchWishlist = async () => {
-  loading.value = true
   try {
     const { data: userData, error: userError } = await supabase.auth.getUser()
     const user = userData?.user
@@ -121,27 +139,38 @@ const fetchWishlist = async () => {
       wishlistGames.value = []
       return
     }
+
     const { data: wishlist, error: wishlistError } = await supabase
       .from('wishlists')
       .select('igdb_id')
       .eq('user_id', user.id)
+
     if (wishlistError) {
       wishlistGames.value = []
       return
     }
+
     const igdbIds = wishlist.map((w) => w.igdb_id)
+    wishlistIds.value = igdbIds
+
     if (!igdbIds.length) {
       wishlistGames.value = []
       return
     }
-    // Fetch game details from your API (assuming /api/searchGames supports ids param)
-    const response = await fetch(`/api/searchGames?ids=${igdbIds.join(',')}`)
-    const games = await response.json()
-    wishlistGames.value = games
+
+    // Use the store to fetch game details
+    try {
+      const gameDetails = await Promise.all(
+        igdbIds.map((id) => gamesStore.fetchGameDetails(id))
+      )
+      wishlistGames.value = gameDetails.filter(Boolean)
+    } catch (error) {
+      console.error('Error fetching game details:', error)
+      wishlistGames.value = []
+    }
   } catch (err) {
+    console.error('Error fetching wishlist:', err)
     wishlistGames.value = []
-  } finally {
-    loading.value = false
   }
 }
 

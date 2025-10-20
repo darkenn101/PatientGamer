@@ -1,34 +1,57 @@
 <template>
   <div class="mb-8">
-    <div>
+    <div class="space-y-4">
       <!-- Search Box -->
-      <div class="flex flex-col md:flex-row items-center gap-4 mb-6">
-        <input
-          v-model="searchQuery"
-          type="text"
-          placeholder="Search games..."
-          class="input input-bordered w-full md:w-1/3"
-        />
-        <button class="btn btn-secondary" @click="toggleAdvancedSearch">
-          {{
-            showAdvancedSearch ? 'Hide Advanced Search' : 'Show Advanced Search'
-          }}
+      <div class="flex flex-col gap-3">
+        <div class="relative w-full">
+          <input
+            v-model="searchQuery"
+            id="searchInput"
+            type="text"
+            placeholder="Search games..."
+            class="input input-bordered w-full pr-12"
+            @keyup.enter="handleSearch"
+          />
+          <button
+            class="btn btn-ghost btn-circle absolute right-2 top-1/2 -translate-y-1/2"
+            :disabled="gamesStore.isLoading"
+            @click="handleSearch"
+          >
+            <span
+              v-if="gamesStore.isLoading"
+              class="loading loading-spinner"
+            ></span>
+            <MagnifyingGlassIcon v-else class="w-5 h-5" />
+          </button>
+        </div>
+
+        <button
+          class="btn btn-ghost btn-sm w-full sm:w-auto self-start"
+          @click="toggleAdvancedSearch"
+        >
+          <component
+            :is="showAdvancedSearch ? ChevronUpIcon : ChevronDownIcon"
+            class="w-5 h-5"
+          />
+          {{ showAdvancedSearch ? 'Hide Filters' : 'Show Filters' }}
         </button>
-        <button class="btn btn-primary" @click="handleSearch">Search</button>
       </div>
 
       <!-- Advanced Search Options -->
-      <div v-if="showAdvancedSearch" class="p-4 border rounded-lg bg-base-200">
-        <h3 class="font-bold mb-4">Advanced Search</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div
+        v-show="showAdvancedSearch"
+        class="space-y-4 p-4 border rounded-lg bg-base-200"
+      >
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <!-- Platform -->
-          <div>
+          <div class="form-control">
             <label class="label">
-              <span class="label-text">Platform</span>
+              <span class="label-text font-medium">Platform</span>
             </label>
             <select
               v-model="selectedPlatform"
               class="select select-bordered w-full"
+              :disabled="gamesStore.isLoading"
             >
               <option value="">All Platforms</option>
               <option
@@ -42,9 +65,9 @@
           </div>
 
           <!-- Genre -->
-          <div>
+          <div class="form-control">
             <label class="label">
-              <span class="label-text">Genre</span>
+              <span class="label-text font-medium">Genre</span>
             </label>
             <select
               v-model="selectedGenre"
@@ -62,9 +85,9 @@
           </div>
 
           <!-- Game Modes -->
-          <div>
+          <div class="form-control">
             <label class="label">
-              <span class="label-text">Game Modes</span>
+              <span class="label-text font-medium">Game Modes</span>
             </label>
             <select
               v-model="selectedGameMode"
@@ -82,9 +105,9 @@
           </div>
 
           <!-- Player Perspectives -->
-          <div>
+          <div class="form-control">
             <label class="label">
-              <span class="label-text">Player Perspectives</span>
+              <span class="label-text font-medium">Player Perspectives</span>
             </label>
             <select
               v-model="selectedPerspective"
@@ -102,9 +125,9 @@
           </div>
 
           <!-- Themes -->
-          <div>
+          <div class="form-control">
             <label class="label">
-              <span class="label-text">Themes</span>
+              <span class="label-text font-medium">Themes</span>
             </label>
             <select
               v-model="selectedTheme"
@@ -120,77 +143,175 @@
               </option>
             </select>
           </div>
+        </div>
 
-          <div>
-            <label class="label">
-              <span class="label-text">Actions</span>
-            </label>
-            <button
-              class="btn btn-secondary mr-4"
-              @click="toggleAdvancedSearch"
-            >
-              {{
-                showAdvancedSearch
-                  ? 'Hide Advanced Search'
-                  : 'Show Advanced Search'
-              }}
-            </button>
-            <button class="btn btn-primary" @click="handleSearch">
-              Search
-            </button>
-          </div>
+        <!-- Filter Actions -->
+        <div class="flex flex-col sm:flex-row gap-3 justify-end mt-4">
+          <button
+            class="btn btn-ghost btn-sm w-full sm:w-auto"
+            @click="resetFilters"
+          >
+            Reset Filters
+          </button>
+          <button
+            class="btn btn-primary btn-sm w-full sm:w-auto"
+            @click="handleSearch"
+          >
+            Apply Filters
+          </button>
         </div>
       </div>
     </div>
 
-    <div v-if="loading" class="text-center mt-4">
-      <p class="text-info">Loading...</p>
-    </div>
-
+    <!-- Loading State -->
     <div
-      v-if="displayedGames.length > 0"
-      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+      v-if="loading"
+      class="flex flex-col justify-center items-center mt-8 gap-3"
     >
-      <div
-        v-for="game in displayedGames"
-        :key="game.id"
-        class="card card-side bg-base-100 shadow-xl w-full lg:max-w-[600px] mx-auto border-color-gray-200 border"
-      >
-        <figure class="w-[200px] flex-shrink-0">
-          <img
-            v-if="game.cover?.image_id"
-            :src="`https://images.igdb.com/igdb/image/upload/t_cover_big/${game.cover?.image_id}.jpg`"
-            alt="Game Cover"
-            class="w-[200px] h-full object-cover"
-          />
-        </figure>
-        <div class="card-body flex flex-col justify-between">
-          <h2 class="card-title text-xl font-bold">{{ game.name }}</h2>
-          <p class="line-clamp-3">
-            {{
-              truncate(game.summary, 15) ||
-              'No summary available for this game.'
-            }}
-          </p>
-          <div class="card-actions justify-end">
-            <button class="btn btn-primary" @click="openGameModal(game)">
-              {{ game.inCollection ? 'In Collection' : '+ Collection' }}
-            </button>
-            <button class="btn btn-secondary" @click="addToWishlist(game.id)">
-              {{ game.inWishlist ? 'In Wishlist' : '+ Wishlist' }}
-            </button>
+      <div class="loading loading-spinner loading-lg text-primary"></div>
+      <p v-if="loadingMessage" class="text-base-content/70">
+        {{ loadingMessage }}
+      </p>
+    </div>
+
+    <!-- Error Message -->
+    <div v-if="searchError" class="alert alert-error shadow-lg mb-4">
+      <ExclamationCircleIcon class="w-5 h-5" />
+      <span>{{ searchError }}</span>
+    </div>
+
+    <!-- Search Results -->
+    <div v-if="displayedGames.length > 0" class="space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div
+          v-for="game in displayedGames"
+          :key="game.id"
+          class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow duration-300 overflow-hidden"
+        >
+          <!-- Card Content -->
+          <div class="flex flex-col h-full">
+            <!-- Game Cover -->
+            <figure class="w-full relative">
+              <img
+                v-if="game.cover?.image_id"
+                :src="`https://images.igdb.com/igdb/image/upload/t_1080p/${game.cover?.image_id}.jpg`"
+                :alt="game.name"
+                class="w-full h-full object-cover"
+              />
+              <div
+                v-if="game.metacritic"
+                class="absolute top-2 right-2 badge badge-lg"
+                :class="getRatingColor(game.metacritic)"
+              >
+                {{ game.metacritic }}
+              </div>
+            </figure>
+
+            <!-- Game Details -->
+            <div class="p-4 flex flex-col flex-1">
+              <div class="flex-1">
+                <h2 class="card-title text-lg mb-2 line-clamp-1">
+                  {{ game.name }}
+                </h2>
+                <p class="text-sm line-clamp-3 mb-4">
+                  {{
+                    truncate(game.summary, 15) ||
+                    'No summary available for this game.'
+                  }}
+                </p>
+
+                <!-- Game Info -->
+                <div class="flex flex-wrap gap-2 mb-4">
+                  <span
+                    v-if="game.first_release_date"
+                    class="badge badge-outline"
+                  >
+                    {{ new Date(game.first_release_date * 1000).getFullYear() }}
+                  </span>
+                  <span
+                    v-for="genre in (game.genres || []).slice(0, 2)"
+                    :key="genre.name"
+                    class="badge badge-outline"
+                  >
+                    {{ genre.name }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-col sm:flex-row gap-2 mt-auto">
+                <button
+                  class="btn btn-primary btn-sm flex-1"
+                  :class="{ 'btn-success': game.inCollection }"
+                  @click="openGameModal(game)"
+                >
+                  <component
+                    :is="game.inCollection ? CheckIcon : PlusIcon"
+                    class="w-5 h-5"
+                  />
+                  <span class="inline">{{
+                    game.inCollection ? 'In Collection' : 'Add'
+                  }}</span>
+                </button>
+                <button
+                  class="btn btn-secondary btn-sm flex-1"
+                  :class="{ 'btn-warning': game.inWishlist }"
+                  @click="addToWishlist(game.id)"
+                >
+                  <component
+                    :is="game.inWishlist ? CheckIcon : PlusIcon"
+                    class="w-5 h-5"
+                  />
+                  <span class="inline">{{
+                    game.inWishlist ? 'In Wishlist' : 'Wishlist'
+                  }}</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
+
+      <!-- Pagination -->
+      <div v-if="totalPages > 1" class="flex justify-center gap-2 mt-6">
+        <button
+          class="btn btn-circle btn-sm"
+          :disabled="currentPage === 1"
+          @click="changePage(currentPage - 1)"
+        >
+          <ChevronLeftIcon class="w-5 h-5" />
+        </button>
+        <button
+          v-for="page in displayedPages"
+          :key="page"
+          class="btn btn-circle btn-sm"
+          :class="{ 'btn-primary': page === currentPage }"
+          @click="changePage(page)"
+        >
+          {{ page }}
+        </button>
+        <button
+          class="btn btn-circle btn-sm"
+          :disabled="currentPage === totalPages"
+          @click="changePage(currentPage + 1)"
+        >
+          <ChevronRightIcon class="w-5 h-5" />
+        </button>
+      </div>
+    </div>
+
+    <!-- No Results -->
+    <div
+      v-if="!loading && displayedGames.length === 0 && hasSearched"
+      class="text-center mt-8 p-8 bg-base-200 rounded-lg"
+    >
+      <MagnifyingGlassIcon class="w-16 h-16 mb-4 text-base-content/50" />
+      <p class="text-lg">No games found matching your search criteria.</p>
+      <p class="text-sm text-base-content/70 mt-2">
+        Try adjusting your filters or search terms.
+      </p>
     </div>
     <!-- Add to Collection Modal -->
-    <AddToCollectionModal
-      :showModal="showModal"
-      :selectedGame="selectedGame"
-      @close="closeModal"
-      @submit="addToCollection"
-    />
-
     <AddToCollectionModal
       v-if="showModal"
       :showModal="showModal"
@@ -200,13 +321,12 @@
       @submit="addToCollection"
     />
   </div>
-
-  <!-- <div v-for="game in displayedGames">{{ game }} <br /><br /></div> -->
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import useTruncate from '@/composables/useTruncate'
+import { useGamesStore } from '@/stores/games'
 import {
   platforms,
   genres,
@@ -214,23 +334,83 @@ import {
   playerPerspectives,
   themes,
 } from '@/utils/searchOptions.js'
+import {
+  MagnifyingGlassIcon,
+  ChevronUpIcon,
+  ChevronDownIcon,
+  ExclamationCircleIcon,
+  PlusIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from '@heroicons/vue/24/outline'
 
 const supabase = useSupabaseClient()
+const gamesStore = useGamesStore()
 
-onMounted(() => {
-  fetchGameStatus()
-  fetchPopularGames()
-})
-
-// Search and Filter
-const loading = ref(false)
+// Search and Filter State
 const searchQuery = ref('')
+const hasSearched = ref(false)
 const showAdvancedSearch = ref(false)
+const searchError = ref(null)
+
+// Loading state from store
+const loading = computed(() => gamesStore.isLoading)
+
+// Method to focus search input
+const focusSearch = () => {
+  document.getElementById('searchInput')?.focus()
+}
+
+// Expose the focus method
+defineExpose({ focusSearch })
 const selectedPlatform = ref('')
 const selectedGenre = ref('')
 const selectedGameMode = ref('')
 const selectedPerspective = ref('')
 const selectedTheme = ref('')
+const loadingMessage = ref('Loading...')
+
+// Pagination
+const currentPage = ref(1)
+const totalResults = ref(0)
+const itemsPerPage = 12
+const offset = computed(() => (currentPage.value - 1) * itemsPerPage)
+
+// Computed
+const hasActiveFilters = computed(() => {
+  return (
+    selectedPlatform.value ||
+    selectedGenre.value ||
+    selectedGameMode.value ||
+    selectedPerspective.value ||
+    selectedTheme.value
+  )
+})
+
+const totalPages = computed(() => Math.ceil(totalResults.value / itemsPerPage))
+
+const displayedPages = computed(() => {
+  const pages = []
+  const maxVisiblePages = 5
+  let start = Math.max(1, currentPage.value - Math.floor(maxVisiblePages / 2))
+  let end = Math.min(totalPages.value, start + maxVisiblePages - 1)
+
+  if (end - start + 1 < maxVisiblePages) {
+    start = Math.max(1, end - maxVisiblePages + 1)
+  }
+
+  for (let i = start; i <= end; i++) {
+    pages.push(i)
+  }
+  return pages
+})
+
+// Initialize
+onMounted(() => {
+  fetchGameStatus()
+  fetchPopularGames()
+})
 
 // Computed properties for dynamically updated data
 const SearchPlatforms = computed(() => platforms)
@@ -247,84 +427,67 @@ const toggleAdvancedSearch = () => {
   showAdvancedSearch.value = !showAdvancedSearch.value
 }
 
-const currentPage = ref(1)
-const limit = 25 // Number of results per page
-const offset = ref(0)
-
-// Perform search
+// Pagination
+// Methods
 const handleSearch = async () => {
-  if (!searchQuery.value && !showAdvancedSearch.value) {
-    alert('Please enter a search query')
+  if (!searchQuery.value && !hasActiveFilters.value) {
+    searchError.value = 'Please enter a search query or select filters'
     return
   }
 
-  loading.value = true
+  hasSearched.value = true
 
   try {
-    // Build the query string with advanced options
-    const params = new URLSearchParams({
-      query: searchQuery.value,
-      platform: selectedPlatform.value || '',
-      genre: selectedGenre.value || '',
-      gameMode: selectedGameMode.value || '',
-      perspective: selectedPerspective.value || '',
-      theme: selectedTheme.value || '',
-      limit: limit.value || 25,
-      offset: offset.value || 0,
+    await gamesStore.searchGames({
+      query: searchQuery.value.trim(),
+      platform: selectedPlatform.value,
+      genre: selectedGenre.value,
+      gameMode: selectedGameMode.value,
+      perspective: selectedPerspective.value,
+      theme: selectedTheme.value,
+      limit: itemsPerPage,
+      offset: offset.value,
     })
 
-    const response = await fetch(`/api/searchGames?${params.toString()}`)
-    const data = await response.json()
-
-    if (response.ok) {
-      searchResults.value = data
-      await fetchGameStatus()
-    } else {
-      console.error('Search error:', data.error)
-      alert('Failed to search for games')
+    if (gamesStore.getSearchResults.length === 0) {
+      searchError.value = 'No games found matching your search'
+      return
     }
+
+    totalResults.value = gamesStore.getSearchResults.length
+    await fetchGameStatus()
   } catch (error) {
-    console.error('Fetch error:', error)
-    alert('An error occurred while searching for games')
-  } finally {
-    loading.value = false
+    searchError.value = 'An error occurred while searching'
+    console.error('Search error:', error)
   }
 }
 
 const displayedGames = computed(() =>
-  searchResults.value.length ? searchResults.value : popularGames.value
+  gamesStore.getSearchResults.length
+    ? gamesStore.getSearchResults
+    : gamesStore.getPopularGames
 )
 
 const fetchPopularGames = async () => {
-  loading.value = true
   try {
-    const response = await fetch('/api/popularGames')
-    const data = await response.json()
-
-    if (response.ok) {
-      popularGames.value = data
-      await fetchGameStatus()
-    } else {
-      console.error('Error fetching popular games:', data.error)
-      alert('Failed to fetch popular games.')
-    }
+    await gamesStore.fetchPopularGames()
+    await fetchGameStatus()
   } catch (error) {
-    console.error('Unexpected error fetching popular games:', error)
-    alert('An error occurred while fetching popular games.')
-  } finally {
-    loading.value = false
+    console.error('Error fetching popular games:', error)
+    searchError.value = 'Failed to load popular games'
   }
 }
 
 const addToCollection = async (formData) => {
   const { igdbId, platforms, rating, progress, gameData } = formData
+  searchError.value = null
 
   try {
     const { data, error: userError } = await supabase.auth.getUser()
     const user = data?.user
 
     if (userError || !user?.id) {
-      console.error('User not authenticated:', userError?.message)
+      searchError.value = 'Please sign in to add games to your collection'
       return
     }
 
@@ -338,7 +501,7 @@ const addToCollection = async (formData) => {
       .maybeSingle()
 
     if (existingInCollection) {
-      console.log(`Game with IGDB ID ${igdbId} is already in your collection.`)
+      searchError.value = 'This game is already in your collection'
       return
     }
 
@@ -357,23 +520,27 @@ const addToCollection = async (formData) => {
     ])
 
     if (insertError) {
+      searchError.value = 'Failed to add game to collection'
       console.error('Error adding game to collection:', insertError.message)
     } else {
-      console.log(`Game with IGDB ID ${igdbId} successfully added.`)
       await fetchGameStatus()
+      closeModal()
     }
   } catch (err) {
+    searchError.value = 'An unexpected error occurred'
     console.error('Unexpected error:', err)
   }
 }
 
 const addToWishlist = async (igdbId) => {
+  searchError.value = null
+
   try {
     const { data, error: userError } = await supabase.auth.getUser()
     const user = data?.user
 
     if (userError || !user?.id) {
-      console.error('User not authenticated:', userError?.message)
+      searchError.value = 'Please sign in to add games to your wishlist'
       return
     }
 
@@ -387,7 +554,19 @@ const addToWishlist = async (igdbId) => {
       .maybeSingle()
 
     if (existingInCollection) {
-      console.log(`Game is already in your collection.`)
+      searchError.value = 'Game is already in your collection'
+      return
+    }
+
+    const { data: existingInWishlist } = await supabase
+      .from('wishlists')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('igdb_id', igdbId)
+      .maybeSingle()
+
+    if (existingInWishlist) {
+      searchError.value = 'Game is already in your wishlist'
       return
     }
 
@@ -399,12 +578,13 @@ const addToWishlist = async (igdbId) => {
     ])
 
     if (insertError) {
+      searchError.value = 'Failed to add game to wishlist'
       console.error('Error adding to wishlist:', insertError.message)
     } else {
-      console.log(`Game added to wishlist.`)
       await fetchGameStatus()
     }
   } catch (err) {
+    searchError.value = 'An unexpected error occurred'
     console.error('Unexpected error:', err)
   }
 }
@@ -462,21 +642,59 @@ const fetchGameStatus = async () => {
 }
 
 const fetchHowLongToBeat = async (gameName) => {
-  return null
+  if (!gameName) return null
+  try {
+    const response = await fetch('/api/scrapeHowLongToBeat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ gameName }),
+    })
+    if (response.ok) {
+      return await response.json()
+    }
+    return null
+  } catch (error) {
+    console.error('Error fetching HLTB data:', error)
+    return null
+  }
 }
 
-// Ulitity functions
-const showModal = ref(false) // Tracks modal visibility
-const selectedGame = ref(null) // Stores the selected game's data
+// Utility functions
+const showModal = ref(false)
+const selectedGame = ref(null)
 
 const openGameModal = (game) => {
-  selectedGame.value = game // Set the selected game
-  showModal.value = true // Open the modal
+  selectedGame.value = game
+  showModal.value = true
 }
 
 const closeModal = () => {
-  showModal.value = false // Close the modal
-  selectedGame.value = null // Reset the selected game
+  showModal.value = false
+  selectedGame.value = null
+}
+
+const changePage = (page) => {
+  if (page < 1 || page > totalPages.value) return
+  currentPage.value = page
+  handleSearch()
+}
+
+const resetFilters = () => {
+  selectedPlatform.value = ''
+  selectedGenre.value = ''
+  selectedGameMode.value = ''
+  selectedPerspective.value = ''
+  selectedTheme.value = ''
+  currentPage.value = 1
+  searchQuery.value = ''
+  searchError.value = null
+  handleSearch()
+}
+
+const getRatingColor = (rating) => {
+  if (rating >= 85) return 'badge-success'
+  if (rating >= 70) return 'badge-warning'
+  return 'badge-error'
 }
 
 const { truncate } = useTruncate()
