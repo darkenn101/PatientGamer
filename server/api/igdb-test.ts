@@ -2,10 +2,8 @@ import { defineEventHandler } from 'h3'
 import axios from 'axios'
 
 export default defineEventHandler(async () => {
-  const CLIENT_ID =
-    process.env.IGDB_CLIENT_ID || '2nedj0qsrx83i4b2h301ul22an9ozd'
-  const ACCESS_TOKEN =
-    process.env.IGDB_ACCESS_TOKEN || 's7wq33nh510bkn1rul9ua2wbba0qtm'
+  const CLIENT_ID = process.env.IGDB_CLIENT_ID || ''
+  const ACCESS_TOKEN = process.env.IGDB_ACCESS_TOKEN || ''
   const API_URL = 'https://api.igdb.com/v4/games'
 
   console.log(
