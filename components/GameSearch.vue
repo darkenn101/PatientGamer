@@ -182,7 +182,7 @@
 
     <!-- Search Results -->
     <div v-if="displayedGames.length > 0" class="space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <div
           v-for="game in displayedGames"
           :key="game.id"

@@ -47,7 +47,7 @@
     </div>
 
     <!-- Games Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
       <div
         v-for="game in collectionGames"
         :key="game.id"
