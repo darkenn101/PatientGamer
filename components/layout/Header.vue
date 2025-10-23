@@ -52,21 +52,18 @@ import {
 import { ref, onMounted } from 'vue'
 
 const themes = [
-  'light',
   'dark',
-  'emerald',
-  'cupcake',
-  'bumblebee',
-  'corporate',
   'synthwave',
-  'retro',
-  'cyberpunk',
+  // 'dracula',
+  // 'cyberpunk',
+  // 'night',
+  // 'valentine',
 ]
 
-const selectedTheme = ref('emerald')
+const selectedTheme = ref('synthwave')
 
 const changeTheme = () => {
-  if (process.client) {
+  if (import.meta.client) {
     try {
       localStorage.setItem('theme', selectedTheme.value)
       if (document?.documentElement) {

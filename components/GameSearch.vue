@@ -1,32 +1,32 @@
 <template>
   <div class="mb-8">
-    <div class="space-y-4">
+    <div class="py-8 flex flex-col gap-8">
       <!-- Search Box -->
-      <div class="flex flex-col gap-3">
+      <div class="flex flex-col gap-4">
         <div class="relative w-full">
           <input
             v-model="searchQuery"
             id="searchInput"
             type="text"
             placeholder="Search games..."
-            class="input input-bordered w-full pr-12"
+            class="input input-bordered w-full pr-12 bg-black/50 border-cyan-500 text-cyan-300 placeholder-cyan-600 focus:border-pink-500 focus:ring-pink-500 transition-all duration-300"
             @keyup.enter="handleSearch"
           />
           <button
-            class="btn btn-ghost btn-circle absolute right-2 top-1/2 -translate-y-1/2"
+            class="btn btn-ghost btn-circle absolute right-2 top-1/2 -translate-y-1/2 text-cyan-400 hover:text-pink-500 transition-colors duration-300"
             :disabled="gamesStore.isLoading"
             @click="handleSearch"
           >
             <span
               v-if="gamesStore.isLoading"
-              class="loading loading-spinner"
+              class="loading loading-spinner text-pink-500"
             ></span>
             <MagnifyingGlassIcon v-else class="w-5 h-5" />
           </button>
         </div>
 
         <button
-          class="btn btn-ghost btn-sm w-full sm:w-auto self-start"
+          class="btn btn-ghost btn-sm w-full sm:w-auto self-start text-cyan-400 hover:text-pink-500 border border-cyan-500 hover:border-pink-500 transition-all duration-300"
           @click="toggleAdvancedSearch"
         >
           <component
@@ -40,7 +40,7 @@
       <!-- Advanced Search Options -->
       <div
         v-show="showAdvancedSearch"
-        class="space-y-4 p-4 border rounded-lg bg-base-200"
+        class="p-8 flex flex-col gap-6 border rounded-lg bg-black/50 border-cyan-500 backdrop-blur-sm"
       >
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <!-- Platform -->
@@ -50,7 +50,7 @@
             </label>
             <select
               v-model="selectedPlatform"
-              class="select select-bordered w-full"
+              class="select select-bordered w-full bg-black/50 border-cyan-500 text-cyan-300 focus:border-pink-500 transition-all duration-300"
               :disabled="gamesStore.isLoading"
             >
               <option value="">All Platforms</option>
@@ -71,7 +71,7 @@
             </label>
             <select
               v-model="selectedGenre"
-              class="select select-bordered w-full"
+              class="select select-bordered w-full bg-black/50 border-cyan-500 text-cyan-300 focus:border-pink-500 transition-all duration-300"
             >
               <option value="">All Genres</option>
               <option
@@ -91,7 +91,7 @@
             </label>
             <select
               v-model="selectedGameMode"
-              class="select select-bordered w-full"
+              class="select select-bordered w-full bg-black/50 border-cyan-500 text-cyan-300 focus:border-pink-500 transition-all duration-300"
             >
               <option value="">All Modes</option>
               <option
@@ -111,7 +111,7 @@
             </label>
             <select
               v-model="selectedPerspective"
-              class="select select-bordered w-full"
+              class="select select-bordered w-full bg-black/50 border-cyan-500 text-cyan-300 focus:border-pink-500 transition-all duration-300"
             >
               <option value="">All Perspectives</option>
               <option
@@ -131,7 +131,7 @@
             </label>
             <select
               v-model="selectedTheme"
-              class="select select-bordered w-full"
+              class="select select-bordered w-full bg-black/50 border-cyan-500 text-cyan-300 focus:border-pink-500 transition-all duration-300"
             >
               <option value="">All Themes</option>
               <option
@@ -181,12 +181,12 @@
     </div>
 
     <!-- Search Results -->
-    <div v-if="displayedGames.length > 0" class="space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div v-if="displayedGames.length > 0" class="py-8 flex flex-col gap-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
         <div
           v-for="game in displayedGames"
           :key="game.id"
-          class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow duration-300 overflow-hidden"
+          class="card bg-black/70 shadow-xl hover:shadow-[0_0_15px_rgba(6,182,212,0.5)] transition-all duration-300 overflow-hidden border border-cyan-500 hover:border-pink-500 backdrop-blur-sm"
         >
           <!-- Card Content -->
           <div class="flex flex-col h-full">
@@ -210,7 +210,9 @@
             <!-- Game Details -->
             <div class="p-4 flex flex-col flex-1">
               <div class="flex-1">
-                <h2 class="card-title text-lg mb-2 line-clamp-1">
+                <h2
+                  class="card-title text-lg mb-2 line-clamp-1 font-michroma text-cyan-300"
+                >
                   {{ game.name }}
                 </h2>
                 <p class="text-sm line-clamp-3 mb-4">
@@ -239,30 +241,36 @@
               </div>
 
               <!-- Action Buttons -->
-              <div class="flex flex-col sm:flex-row gap-2 mt-auto">
+              <div class="flex flex-col xs:flex-row gap-2 mt-auto">
                 <button
-                  class="btn btn-primary btn-sm flex-1"
-                  :class="{ 'btn-success': game.inCollection }"
+                  class="btn btn-sm flex-1 bg-black/50 border-cyan-500 text-cyan-300 hover:bg-cyan-900/50 hover:text-cyan-100 transition-all duration-300"
+                  :class="{
+                    'bg-pink-900/50 border-pink-500 text-pink-300':
+                      game.inCollection,
+                  }"
                   @click="openGameModal(game)"
                 >
                   <component
                     :is="game.inCollection ? CheckIcon : PlusIcon"
-                    class="w-5 h-5"
+                    class="w-5 h-5 shrink-0"
                   />
-                  <span class="inline">{{
+                  <span class="inline whitespace-normal text-center">{{
                     game.inCollection ? 'In Collection' : 'Add'
                   }}</span>
                 </button>
                 <button
-                  class="btn btn-secondary btn-sm flex-1"
-                  :class="{ 'btn-warning': game.inWishlist }"
+                  class="btn btn-sm flex-1 bg-black/50 border-cyan-500 text-cyan-300 hover:bg-cyan-900/50 hover:text-cyan-100 transition-all duration-300"
+                  :class="{
+                    'bg-pink-900/50 border-pink-500 text-pink-300':
+                      game.inWishlist,
+                  }"
                   @click="addToWishlist(game.id)"
                 >
                   <component
                     :is="game.inWishlist ? CheckIcon : PlusIcon"
-                    class="w-5 h-5"
+                    class="w-5 h-5 shrink-0"
                   />
-                  <span class="inline">{{
+                  <span class="inline whitespace-normal text-center">{{
                     game.inWishlist ? 'In Wishlist' : 'Wishlist'
                   }}</span>
                 </button>
@@ -284,8 +292,11 @@
         <button
           v-for="page in displayedPages"
           :key="page"
-          class="btn btn-circle btn-sm"
-          :class="{ 'btn-primary': page === currentPage }"
+          class="btn btn-circle btn-sm bg-black/50 border-cyan-500 text-cyan-300 hover:bg-cyan-900/50 hover:text-cyan-100 transition-all duration-300"
+          :class="{
+            'bg-pink-900/50 border-pink-500 text-pink-300':
+              page === currentPage,
+          }"
           @click="changePage(page)"
         >
           {{ page }}
@@ -701,5 +712,42 @@ const { truncate } = useTruncate()
 </script>
 
 <style scoped>
-/* Add any specific styles here if needed */
+.card {
+  position: relative;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    45deg,
+    rgba(6, 182, 212, 0.1),
+    rgba(236, 72, 153, 0.1)
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card-title {
+  text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+}
+
+input::placeholder,
+select::placeholder {
+  color: rgba(6, 182, 212, 0.4);
+}
+
+.loading-spinner {
+  box-shadow: 0 0 15px rgba(236, 72, 153, 0.5);
+}
 </style>

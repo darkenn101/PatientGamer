@@ -44,7 +44,7 @@
           <tr
             v-for="game in sortedBacklogGames"
             :key="game.id"
-            class="hover:bg-gray-100"
+            class="hover:bg-primary-100"
           >
             <!-- Game Name -->
             <td class="font-medium">{{ game.data?.name }}</td>

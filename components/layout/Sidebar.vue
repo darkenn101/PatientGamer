@@ -1,22 +1,34 @@
 <template>
   <aside
     :class="[
-      'transition-transform duration-300 fixed lg:sticky top-0 z-50 flex flex-col items-center h-screen overflow-y-auto space-y-4 bg-base-200',
+      'transition-transform duration-300 fixed lg:sticky top-0 z-50 flex flex-col items-center h-screen overflow-y-auto space-y-4 bg-black/70 backdrop-blur-sm border-r border-cyan-500',
       'w-64 lg:w-72 py-6 px-4',
       { '-translate-x-full lg:translate-x-0': !modelValue },
     ]"
   >
     <div class="flex items-center justify-between w-full lg:justify-center">
-      <h2 class="font-bold text-lg">{{ userDisplayName }}</h2>
-      <button @click="toggleSidebar" class="lg:hidden">
+      <h2 class="cyberpunk-heading text-lg">
+        {{ userDisplayName }}
+      </h2>
+      <button
+        @click="toggleSidebar"
+        class="lg:hidden text-cyan-400 hover:text-pink-500 transition-colors"
+      >
         <XMarkIcon class="w-6 h-6" />
       </button>
     </div>
-    <span class="text-sm text-accent">{{ userEmail }}</span>
+    <span class="text-sm text-pink-300">{{ userEmail }}</span>
 
-    <ul class="menu menu-lg w-full">
+    <ul
+      class="menu menu-lg w-full [&_a]:text-cyan-300 [&_a:hover]:text-cyan-100 [&_a:hover]:bg-cyan-900/20 [&_a.active]:bg-pink-900/30 [&_a.active]:text-pink-300 [&_a.active]:border-pink-500 [&_a]:border-transparent [&_a]:border"
+    >
       <li>
-        <NuxtLink to="/dashboard" active-class="active" @click="closeSidebar">
+        <NuxtLink
+          to="/dashboard"
+          active-class="active"
+          @click="closeSidebar"
+          class="transition-all duration-300"
+        >
           <HomeIcon class="w-5 h-5" />
           Dashboard
         </NuxtLink>
@@ -54,7 +66,7 @@
     </ul>
     <button
       @click="handleSignOut"
-      class="mt-auto w-full py-2 px-4 bg-red-500 text-white rounded-lg hover:bg-red-600 transition flex items-center justify-center gap-2"
+      class="mt-auto w-full py-2 px-4 bg-black/50 border border-pink-500 text-pink-300 rounded-lg hover:bg-pink-900/30 transition-all duration-300 flex items-center justify-center gap-2"
     >
       <ArrowRightOnRectangleIcon class="w-5 h-5" />
       Sign Out
@@ -126,3 +138,22 @@ onMounted(() => {
   }
 })
 </script>
+
+<style scoped>
+.menu :deep(a.active) {
+  box-shadow: 0 0 15px rgba(236, 72, 153, 0.2);
+}
+
+.menu :deep(a:hover) {
+  box-shadow: 0 0 15px rgba(6, 182, 212, 0.2);
+}
+
+aside {
+  box-shadow: 5px 0 15px rgba(6, 182, 212, 0.1);
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.7),
+    rgba(6, 182, 212, 0.05)
+  );
+}
+</style>
